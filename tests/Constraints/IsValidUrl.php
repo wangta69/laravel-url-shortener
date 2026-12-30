@@ -1,6 +1,6 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Tests\Constraints;
+namespace Pondol\UrlShortener\Tests\Constraints;
 
 use PHPUnit\Framework\Constraint\Constraint;
 
@@ -11,7 +11,7 @@ class IsValidUrl extends Constraint
      */
     protected function matches($other): bool
     {
-        return filter_var((string)$other, FILTER_VALIDATE_URL);
+        return filter_var((string) $other, FILTER_VALIDATE_URL) !== false;
     }
 
     /**

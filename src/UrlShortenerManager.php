@@ -1,6 +1,6 @@
 <?php
 
-namespace LaraCrafts\UrlShortener;
+namespace Pondol\UrlShortener;
 
 use Closure;
 use GuzzleHttp\ClientInterface;
@@ -8,42 +8,40 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
-use LaraCrafts\UrlShortener\Contracts\Factory as FactoryContract;
-use LaraCrafts\UrlShortener\Http\BitLyShortener;
-use LaraCrafts\UrlShortener\Http\FirebaseShortener;
-use LaraCrafts\UrlShortener\Http\IsGdShortener;
-use LaraCrafts\UrlShortener\Http\OuoIoShortener;
-use LaraCrafts\UrlShortener\Http\PolrShortener;
-use LaraCrafts\UrlShortener\Http\ShorteStShortener;
-use LaraCrafts\UrlShortener\Http\TinyUrlShortener;
+use Pondol\UrlShortener\Contracts\Factory as FactoryContract;
+use Pondol\UrlShortener\Http\BitLyShortener;
+use Pondol\UrlShortener\Http\FirebaseShortener;
+use Pondol\UrlShortener\Http\IsGdShortener;
+use Pondol\UrlShortener\Http\OuoIoShortener;
+use Pondol\UrlShortener\Http\PolrShortener;
+use Pondol\UrlShortener\Http\ShorteStShortener;
+use Pondol\UrlShortener\Http\TinyUrlShortener;
 
 /**
  * @method string shorten(\Psr\Http\Message\UriInterface|string $url, array $options = [])
+ * @method \GuzzleHttp\Promise\PromiseInterface shortenAsync(\Psr\Http\Message\UriInterface|string $url, array $options = [])
  */
 class UrlShortenerManager implements FactoryContract
 {
-    protected $app;
-    protected $customCreators;
-    protected $shorteners;
+    protected Application $app;
+
+    protected array $customCreators = [];
+
+    protected array $shorteners = [];
 
     /**
      * Create a new URL shortener manager instance.
-     *
-     * @param \Illuminate\Contracts\Foundation\Application $app
-     * @return void
      */
     public function __construct(Application $app)
     {
         $this->app = $app;
-        $this->customCreators = [];
-        $this->shorteners = [];
     }
 
     /**
      * Dynamically call the default driver instance.
      *
      * @param  string  $method
-     * @param  array   $parameters
+     * @param  array  $parameters
      * @return mixed
      */
     public function __call($method, $parameters)
@@ -53,9 +51,6 @@ class UrlShortenerManager implements FactoryContract
 
     /**
      * Call a custom driver creator.
-     *
-     * @param array $config
-     * @return mixed
      */
     protected function callCustomCreator(array $config)
     {
@@ -65,105 +60,92 @@ class UrlShortenerManager implements FactoryContract
     /**
      * Create an instance of the Bit.ly driver.
      *
-     * @param array $config
-     * @return \LaraCrafts\UrlShortener\Http\BitLyShortener
      * @throws \Illuminate\Contracts\Container\BindingResolutionException
      */
-    protected function createBitLyDriver(array $config)
+    protected function createBitLyDriver(array $config): BitLyShortener
     {
         return new BitLyShortener(
             $this->app->make(ClientInterface::class),
-            Arr::get($config, 'token'),
-            Arr::get($config, 'domain', 'bit.ly')
+            (string) (Arr::get($config, 'token') ?? ''),
+            (string) (Arr::get($config, 'domain') ?? 'bit.ly')
         );
     }
 
     /**
      * Create an instance of the Firebase driver.
      *
-     * @param array $config
-     * @return \LaraCrafts\UrlShortener\Http\FirebaseShortener
      * @throws \Illuminate\Contracts\Container\BindingResolutionException
      */
-    protected function createFirebaseDriver(array $config)
+    protected function createFirebaseDriver(array $config): FirebaseShortener
     {
         return new FirebaseShortener(
             $this->app->make(ClientInterface::class),
-            Arr::get($config, 'token'),
-            Arr::get($config, 'prefix'),
-            Arr::get($config, 'suffix')
+            (string) (Arr::get($config, 'token') ?? ''),
+            (string) (Arr::get($config, 'prefix') ?? ''),
+            (string) (Arr::get($config, 'suffix') ?? 'UNGUESSABLE')
         );
     }
 
     /**
      * Create an instance of the Is.gd driver.
      *
-     * @param array $config
-     * @return \LaraCrafts\UrlShortener\Http\IsGdShortener
      * @throws \Illuminate\Contracts\Container\BindingResolutionException
      */
-    protected function createIsGdDriver(array $config)
+    protected function createIsGdDriver(array $config): IsGdShortener
     {
         return new IsGdShortener(
             $this->app->make(ClientInterface::class),
-            Arr::get($config, 'base_uri'),
-            Arr::get($config, 'statistics')
+            Arr::get($config, 'base_uri') ?? 'https://is.gd',
+            filter_var(Arr::get($config, 'statistics', false), FILTER_VALIDATE_BOOLEAN)
         );
     }
 
     /**
      * Create an instance of the Ouo.io driver.
      *
-     * @param array $config
-     * @return \LaraCrafts\UrlShortener\Http\OuoIoShortener
      * @throws \Illuminate\Contracts\Container\BindingResolutionException
      */
-    protected function createOuoIoDriver(array $config)
+    protected function createOuoIoDriver(array $config): OuoIoShortener
     {
         return new OuoIoShortener(
             $this->app->make(ClientInterface::class),
-            Arr::get($config, 'token')
+            (string) (Arr::get($config, 'token') ?? '')
         );
     }
 
     /**
      * Create an instance of the Polr driver.
      *
-     * @param array $config
-     * @return \LaraCrafts\UrlShortener\Http\PolrShortener
      * @throws \Illuminate\Contracts\Container\BindingResolutionException
      */
-    protected function createPolrDriver(array $config)
+    protected function createPolrDriver(array $config): PolrShortener
     {
         return new PolrShortener(
             $this->app->make(ClientInterface::class),
-            Arr::get($config, 'token'),
-            Arr::get($config, 'prefix')
+            (string) (Arr::get($config, 'token') ?? ''),
+            (string) (Arr::get($config, 'prefix') ?? '')
         );
     }
 
     /**
      * Create an instance of the Shorte.st driver.
      *
-     * @param array $config
-     * @return \LaraCrafts\UrlShortener\Http\ShorteStShortener
      * @throws \Illuminate\Contracts\Container\BindingResolutionException
      */
-    protected function createShorteStDriver(array $config)
+    protected function createShorteStDriver(array $config): ShorteStShortener
     {
         return new ShorteStShortener(
             $this->app->make(ClientInterface::class),
-            Arr::get($config, 'token')
+            (string) (Arr::get($config, 'token') ?? '')
         );
     }
 
     /**
      * Create an instance of the TinyURL driver.
      *
-     * @return \LaraCrafts\UrlShortener\Http\TinyUrlShortener
      * @throws \Illuminate\Contracts\Container\BindingResolutionException
      */
-    protected function createTinyUrlDriver()
+    protected function createTinyUrlDriver(): TinyUrlShortener
     {
         return new TinyUrlShortener($this->app->make(ClientInterface::class));
     }
@@ -171,10 +153,9 @@ class UrlShortenerManager implements FactoryContract
     /**
      * Get a URL shortener driver instance.
      *
-     * @param string|null $name
-     * @return \LaraCrafts\UrlShortener\Contracts\Shortener
+     * @return \Pondol\UrlShortener\Contracts\Shortener
      */
-    public function driver(string $name = null)
+    public function driver(?string $name = null)
     {
         return $this->shortener($name);
     }
@@ -182,11 +163,9 @@ class UrlShortenerManager implements FactoryContract
     /**
      * Register a custom driver creator closure.
      *
-     * @param string $name
-     * @param \Closure $callback
      * @return $this
      */
-    public function extend(string $name, Closure $callback)
+    public function extend(string $name, Closure $callback): static
     {
         $this->customCreators[$name] = $callback->bindTo($this, $this);
 
@@ -196,7 +175,7 @@ class UrlShortenerManager implements FactoryContract
     /**
      * Get the default URL shortener driver name.
      *
-     * @return string
+     * @return string|null
      */
     public function getDefaultDriver()
     {
@@ -205,26 +184,24 @@ class UrlShortenerManager implements FactoryContract
 
     /**
      * Get the URL shortener configuration.
-     *
-     * @param string $name
-     * @return array|null
      */
-    protected function getShortenerConfig(string $name)
+    protected function getShortenerConfig(string $name): ?array
     {
-        return $this->app['config']["url-shortener.shorteners.$name"];
+        $config = $this->app['config']["url-shortener.shorteners.$name"];
+
+        return is_array($config) ? $config : null;
     }
 
     /**
      * Resolve the given URL shortener.
      *
-     * @param string $name
-     * @return \LaraCrafts\UrlShortener\Contracts\Shortener
+     * @return \Pondol\UrlShortener\Contracts\Shortener
      */
     protected function resolve(string $name)
     {
         $config = $this->getShortenerConfig($name);
 
-        if (is_null($config) || !array_key_exists('driver', $config)) {
+        if (is_null($config) || ! array_key_exists('driver', $config)) {
             throw new InvalidArgumentException("URL shortener [{$name}] is not defined");
         }
 
@@ -232,21 +209,21 @@ class UrlShortenerManager implements FactoryContract
             return $this->callCustomCreator($config);
         }
 
-        $driverMethod = 'create' . Str::studly($config['driver']) . 'Driver';
+        $driverMethod = 'create'.Str::studly($config['driver']).'Driver';
 
         if (method_exists($this, $driverMethod)) {
             return $this->$driverMethod($config);
         }
+
         throw new InvalidArgumentException("Driver [{$config['driver']}] is not supported");
     }
 
     /**
      * Set the default URL shortener driver name.
      *
-     * @param string $name
      * @return $this
      */
-    public function setDefaultDriver(string $name)
+    public function setDefaultDriver(string $name): static
     {
         $this->app['config']['url-shortener.default'] = $name;
 
@@ -256,9 +233,13 @@ class UrlShortenerManager implements FactoryContract
     /**
      * {@inheritDoc}
      */
-    public function shortener(string $name = null)
+    public function shortener(?string $name = null)
     {
         $name = $name ?: $this->getDefaultDriver();
+
+        if (! is_string($name) || $name === '') {
+            throw new InvalidArgumentException('No default URL shortener driver is configured.');
+        }
 
         if (array_key_exists($name, $this->shorteners)) {
             return $this->shorteners[$name];

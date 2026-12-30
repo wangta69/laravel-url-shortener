@@ -1,32 +1,20 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Http;
+namespace Pondol\UrlShortener\Http;
 
 use GuzzleHttp\ClientInterface;
-use function GuzzleHttp\json_decode;
 use GuzzleHttp\Psr7\Request;
 use Illuminate\Support\Arr;
 use Psr\Http\Message\ResponseInterface;
 
 class PolrShortener extends RemoteShortener
 {
-    /**
-     * @var \GuzzleHttp\ClientInterface
-     */
-    protected $client;
+    protected ClientInterface $client;
 
-    /**
-     * @var array
-     */
-    protected $defaults;
+    protected array $defaults;
 
     /**
      * Create a new Polr shortener.
-     *
-     * @param \GuzzleHttp\ClientInterface $client
-     * @param string $token
-     * @param string $domain
-     * @return void
      */
     public function __construct(ClientInterface $client, string $token, string $domain)
     {
@@ -49,11 +37,11 @@ class PolrShortener extends RemoteShortener
      */
     public function shortenAsync($url, array $options = [])
     {
-        $options = array_merge_recursive(Arr::add($this->defaults, 'query.url', $url), $options);
+        $options = array_merge_recursive(Arr::add($this->defaults, 'query.url', (string) $url), $options);
         $request = new Request('GET', '/api/v2/action/shorten');
 
         return $this->client->sendAsync($request, $options)->then(function (ResponseInterface $response) {
-            return json_decode($response->getBody()->getContents())->result;
+            return json_decode($response->getBody()->getContents(), false, 512, JSON_THROW_ON_ERROR)->result;
         });
     }
 }

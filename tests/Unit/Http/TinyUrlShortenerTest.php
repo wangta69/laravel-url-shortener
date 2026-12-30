@@ -1,35 +1,28 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Tests\Unit\Http;
+namespace Pondol\UrlShortener\Tests\Unit\Http;
 
 use GuzzleHttp\Exception\ClientException;
-use LaraCrafts\UrlShortener\Http\TinyUrlShortener;
+use PHPUnit\Framework\Attributes\Depends;
+use Pondol\UrlShortener\Http\TinyUrlShortener;
 
 class TinyUrlShortenerTest extends HttpTestCase
 {
     /**
-     * @var \LaraCrafts\UrlShortener\Http\TinyUrlShortener
+     * @var \Pondol\UrlShortener\Http\TinyUrlShortener
      */
     protected $shortener;
 
-    /**
-     * {@inheritDoc}
-     */
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
 
         $this->shortener = new TinyUrlShortener($this->client);
     }
 
-    /**
-     * Test shortening of URLs through TinyURL.
-     *
-     * @return void
-     */
-    public function testShorten()
+    public function test_shorten(): void
     {
-        $this->client->queue(require __DIR__ . '/../../Fixtures/tiny_url/shorten.http-200.php');
+        $this->client->queue(require __DIR__.'/../../Fixtures/tiny_url/shorten.http-200.php');
 
         $shortenedUrl = $this->shortener->shorten('https://google.com');
         $request = $this->client->getRequest(0);
@@ -41,15 +34,10 @@ class TinyUrlShortenerTest extends HttpTestCase
         $this->assertEquals('https://tinyurl.com/mbq3m', $shortenedUrl);
     }
 
-    /**
-     * Test failure of shortening through TinyURL.
-     *
-     * @return void
-     * @depends testShorten
-     */
-    public function testFailure()
+    #[Depends('testShorten')]
+    public function test_failure(): void
     {
-        $this->client->queue(require __DIR__ . '/../../Fixtures/tiny_url/shorten.http-400.php');
+        $this->client->queue(require __DIR__.'/../../Fixtures/tiny_url/shorten.http-400.php');
 
         $this->expectException(ClientException::class);
         $this->shortener->shorten('https://google.com');

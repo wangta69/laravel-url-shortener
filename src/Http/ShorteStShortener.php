@@ -1,23 +1,19 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Http;
+namespace Pondol\UrlShortener\Http;
 
 use GuzzleHttp\ClientInterface;
-use function GuzzleHttp\json_decode;
 use GuzzleHttp\Psr7\Request;
 use Psr\Http\Message\ResponseInterface;
 
 class ShorteStShortener extends RemoteShortener
 {
-    protected $client;
-    protected $defaults;
+    protected ClientInterface $client;
+
+    protected array $defaults;
 
     /**
      * Create a new Shorte.st shortener.
-     *
-     * @param \GuzzleHttp\ClientInterface $client
-     * @param string $token
-     * @return void
      */
     public function __construct(ClientInterface $client, string $token)
     {
@@ -39,10 +35,10 @@ class ShorteStShortener extends RemoteShortener
     public function shortenAsync($url, array $options = [])
     {
         $options = array_merge_recursive($this->defaults, $options);
-        $request = new Request('PUT', '/v1/data/url', [], http_build_query(['urlToShorten' => $url]));
+        $request = new Request('PUT', '/v1/data/url', [], http_build_query(['urlToShorten' => (string) $url]));
 
         return $this->client->sendAsync($request, $options)->then(function (ResponseInterface $response) {
-            return json_decode($response->getBody()->getContents())->shortenedUrl;
+            return json_decode($response->getBody()->getContents(), false, 512, JSON_THROW_ON_ERROR)->shortenedUrl;
         });
     }
 }

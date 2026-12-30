@@ -1,18 +1,17 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Tests\Concerns;
+namespace Pondol\UrlShortener\Tests\Concerns;
 
-use LaraCrafts\UrlShortener\Tests\Constraints\IsValidUrl;
-use LaraCrafts\UrlShortener\Tests\Constraints\RedirectsTo;
+use Pondol\UrlShortener\Tests\Constraints\IsValidUrl;
+use Pondol\UrlShortener\Tests\Constraints\RedirectsTo;
 
 trait HasUrlAssertions
 {
     /**
      * Assert that the given value redirects to the expected value.
      *
-     * @param \Psr\Http\Message\UriInterface|string $expected
-     * @param \Psr\Http\Message\UriInterface|string $actual
-     * @param int $redirects
+     * @param  \Psr\Http\Message\UriInterface|string  $expected
+     * @param  \Psr\Http\Message\UriInterface|string  $actual
      * @return void
      */
     public static function assertRedirectsTo($expected, $actual, int $redirects = 1)
@@ -23,7 +22,7 @@ trait HasUrlAssertions
     /**
      * Assert that the given value is valid URL.
      *
-     * @param mixed $actual
+     * @param  mixed  $actual
      */
     public static function assertValidUrl($actual)
     {
@@ -31,9 +30,9 @@ trait HasUrlAssertions
     }
 
     /**
-     * Create a IsValidUrl instance
+     * Create an IsValidUrl instance.
      *
-     * @return \LaraCrafts\UrlShortener\Tests\Constraints\IsValidUrl
+     * @return \Pondol\UrlShortener\Tests\Constraints\IsValidUrl
      */
     public static function isValidUrl()
     {
@@ -41,11 +40,10 @@ trait HasUrlAssertions
     }
 
     /**
-     * Create a RedirectsTo instance
+     * Create a RedirectsTo instance.
      *
-     * @param \Psr\Http\Message\UriInterface|string $expected
-     * @param int $redirects
-     * @return \LaraCrafts\UrlShortener\Tests\Constraints\RedirectsTo
+     * @param  \Psr\Http\Message\UriInterface|string  $expected
+     * @return \Pondol\UrlShortener\Tests\Constraints\RedirectsTo
      */
     public static function redirectsTo($expected, int $redirects = 1)
     {

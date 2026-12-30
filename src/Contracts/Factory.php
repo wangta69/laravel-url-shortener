@@ -1,14 +1,13 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Contracts;
+namespace Pondol\UrlShortener\Contracts;
 
 interface Factory
 {
     /**
      * Get a shortener instance.
      *
-     * @param string|null $name
-     * @return \LaraCrafts\UrlShortener\Contracts\Shortener
+     * @return \Pondol\UrlShortener\Contracts\Shortener
      */
-    public function shortener(string $name = null);
+    public function shortener(?string $name = null);
 }

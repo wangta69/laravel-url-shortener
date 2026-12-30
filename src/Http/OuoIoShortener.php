@@ -1,6 +1,6 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Http;
+namespace Pondol\UrlShortener\Http;
 
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Psr7\Request;
@@ -9,16 +9,14 @@ use Psr\Http\Message\ResponseInterface;
 
 class OuoIoShortener extends RemoteShortener
 {
-    protected $client;
-    protected $defaults;
-    protected $token;
+    protected ClientInterface $client;
+
+    protected array $defaults;
+
+    protected string $token;
 
     /**
      * Create a new Ouo.io shortener.
-     *
-     * @param \GuzzleHttp\ClientInterface $client
-     * @param string $token
-     * @return void
      */
     public function __construct(ClientInterface $client, string $token)
     {
@@ -35,7 +33,7 @@ class OuoIoShortener extends RemoteShortener
      */
     public function shortenAsync($url, array $options = [])
     {
-        $options = array_merge(Arr::add($this->defaults, 'query.s', $url), $options);
+        $options = array_merge(Arr::add($this->defaults, 'query.s', (string) $url), $options);
         $request = new Request('GET', "/api/$this->token");
 
         return $this->client->sendAsync($request, $options)->then(function (ResponseInterface $response) {

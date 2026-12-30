@@ -1,6 +1,6 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Http;
+namespace Pondol\UrlShortener\Http;
 
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Psr7\Request;
@@ -9,23 +9,21 @@ use Psr\Http\Message\ResponseInterface;
 
 class IsGdShortener extends RemoteShortener
 {
-    protected $client;
-    protected $defaults;
+    protected ClientInterface $client;
+
+    protected array $defaults;
 
     /**
      * Create a new Is.gd shortener.
      *
-     * @param \GuzzleHttp\ClientInterface $client
-     * @param \Psr\Http\Message\UriInterface|string $baseUri
-     * @param bool $statistics
-     * @return void
+     * @param  \Psr\Http\Message\UriInterface|string  $baseUri
      */
     public function __construct(ClientInterface $client, $baseUri, bool $statistics)
     {
         $this->client = $client;
         $this->defaults = [
             'allow_redirects' => false,
-            'base_uri' => (string)$baseUri,
+            'base_uri' => (string) $baseUri,
             'query' => [
                 'format' => 'simple',
                 'logstats' => intval($statistics),
@@ -38,7 +36,7 @@ class IsGdShortener extends RemoteShortener
      */
     public function shortenAsync($url, array $options = [])
     {
-        $options = Arr::add(array_merge_recursive($this->defaults, $options), 'query.url', $url);
+        $options = Arr::add(array_merge_recursive($this->defaults, $options), 'query.url', (string) $url);
         $request = new Request('GET', '/create.php');
 
         return $this->client->sendAsync($request, $options)->then(function (ResponseInterface $response) {

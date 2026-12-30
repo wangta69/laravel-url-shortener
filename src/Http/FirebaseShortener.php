@@ -1,26 +1,20 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Http;
+namespace Pondol\UrlShortener\Http;
 
 use GuzzleHttp\ClientInterface;
-use function GuzzleHttp\json_decode;
 use GuzzleHttp\Psr7\Request;
 use Illuminate\Support\Arr;
 use Psr\Http\Message\ResponseInterface;
 
 class FirebaseShortener extends RemoteShortener
 {
-    protected $client;
-    protected $defaults;
+    protected ClientInterface $client;
+
+    protected array $defaults;
 
     /**
      * Create a new Firebase shortener.
-     *
-     * @param \GuzzleHttp\ClientInterface $client
-     * @param string $token
-     * @param string $domain
-     * @param string $suffix
-     * @return void
      */
     public function __construct(ClientInterface $client, string $token, string $domain, string $suffix)
     {
@@ -40,7 +34,7 @@ class FirebaseShortener extends RemoteShortener
                     'domainUriPrefix' => $domain,
                 ],
                 'suffix' => [
-                    "option" => $suffix,
+                    'option' => $suffix,
                 ],
             ],
         ];
@@ -51,11 +45,11 @@ class FirebaseShortener extends RemoteShortener
      */
     public function shortenAsync($url, array $options = [])
     {
-        $options = array_merge_recursive(Arr::add($this->defaults, 'json.dynamicLinkInfo.link', $url), $options);
+        $options = array_merge_recursive(Arr::add($this->defaults, 'json.dynamicLinkInfo.link', (string) $url), $options);
         $request = new Request('POST', '/v1/shortLinks');
 
         return $this->client->sendAsync($request, $options)->then(function (ResponseInterface $response) {
-            return json_decode($response->getBody()->getContents())->shortLink;
+            return json_decode($response->getBody()->getContents(), false, 512, JSON_THROW_ON_ERROR)->shortLink;
         });
     }
 }

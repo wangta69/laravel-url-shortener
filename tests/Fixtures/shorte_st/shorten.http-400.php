@@ -1,8 +1,8 @@
 <?php
 
-use function GuzzleHttp\Psr7\parse_response;
+use GuzzleHttp\Psr7\Message;
 
-return parse_response(ltrim('
+return Message::parseResponse(ltrim('
 HTTP/1.1 400 Bad Request
 Server: nginx
 Content-Type: text/html; charset=UTF-8

@@ -1,39 +1,31 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Tests\Integration;
+namespace Pondol\UrlShortener\Tests\Integration;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\PromiseInterface;
-use LaraCrafts\UrlShortener\Http\FirebaseShortener;
-use LaraCrafts\UrlShortener\Tests\Concerns\HasUrlAssertions;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Pondol\UrlShortener\Http\FirebaseShortener;
+use Pondol\UrlShortener\Tests\Concerns\HasUrlAssertions;
 
 class FirebaseShortenerTest extends TestCase
 {
     use HasUrlAssertions;
 
-    /**
-     * @var string
-     */
-    private $token;
+    private string $token;
 
-    /**
-     * @var string
-     */
-    private $prefix;
+    private string $prefix;
 
-    /**
-     * {@inheritDoc}
-     */
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
 
-        if (!$token = getenv('FIREBASE_API_TOKEN')) {
+        if (! $token = getenv('FIREBASE_API_TOKEN')) {
             $this->markTestSkipped('No Firebase API token set');
         }
 
-        if (!$prefix = getenv('FIREBASE_URI_PREFIX')) {
+        if (! $prefix = getenv('FIREBASE_URI_PREFIX')) {
             $this->markTestSkipped('No Firebase URI prefix set');
         }
 
@@ -41,12 +33,7 @@ class FirebaseShortenerTest extends TestCase
         $this->prefix = $prefix;
     }
 
-    /**
-     * Provide suffix data.
-     *
-     * @return array
-     */
-    public function suffixProvider()
+    public static function suffixProvider(): array
     {
         return [
             'Short' => ['SHORT'],
@@ -54,14 +41,8 @@ class FirebaseShortenerTest extends TestCase
         ];
     }
 
-    /**
-     * Test Firebase synchronous shortening.
-     *
-     * @param string $suffix
-     * @return void
-     * @dataProvider suffixProvider
-     */
-    public function testShorten(string $suffix)
+    #[DataProvider('suffixProvider')]
+    public function test_shorten(string $suffix): void
     {
         $shortener = new FirebaseShortener(new Client, $this->token, $this->prefix, $suffix);
         $shortUrl = $shortener->shorten('https://google.com');
@@ -70,14 +51,8 @@ class FirebaseShortenerTest extends TestCase
         $this->assertRedirectsTo('https://google.com', $shortUrl, 1);
     }
 
-    /**
-     * Test Firebase asynchronous shortening.
-     *
-     * @param string $suffix
-     * @return void
-     * @dataProvider suffixProvider
-     */
-    public function testShortenAsync(string $suffix)
+    #[DataProvider('suffixProvider')]
+    public function test_shorten_async(string $suffix): void
     {
         $shortener = new FirebaseShortener(new Client, $this->token, $this->prefix, $suffix);
         $promise = $shortener->shortenAsync('https://google.com');

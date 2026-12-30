@@ -3,7 +3,7 @@
     "description": "Powerful URL shortening tools in Laravel",
     "keywords": [
         "laravel",
-        "lumen",
+        "pondol",
         "url",
         "shortening",
         "shortener",
@@ -11,38 +11,49 @@
         "tinyURL",
         "shorte.st"
     ],
+    "homepage": "https://www.onstory.fun/packages/laravel-url-shortener",
     "type": "library",
     "license": "MIT",
     "authors": [
         {
+            "name": "Pondol",
+            "email": "wangta69@gmail.com",
+            "homepage": "https://www.onstory.fun",
+            "role": "Maintainer"
+        },
+        {
             "name": "Choraimy Kroonstuiver",
-            "homepage": "https://github.com/axlon"
+            "homepage": "https://github.com/axlon",
+            "role": "Original Author"
         },
         {
             "name": "László Görög",
-            "email": "contact@nergal.xyz"
+            "email": "contact@nergal.xyz",
+            "role": "Original Author"
         }
     ],
+    "minimum-stability": "stable",
     "require": {
-        "php": ">=7.3",
-        "guzzlehttp/guzzle": "^7.2",
-        "guzzlehttp/promises": "^1.4 || ^2.0",
-        "guzzlehttp/psr7": "^1.7 || ^2.0",
-        "illuminate/support": "^7.0 || ^8.0 || ^9.0 || ^10.0 || ^11.0 || ^12.0",
+        "php": "^8.2",
+        "guzzlehttp/guzzle": "^7.8 || ^8.0",
+        "guzzlehttp/promises": "^1.5 || ^2.0 || ^3.0",
+        "guzzlehttp/psr7": "^1.9 || ^2.4 || ^3.0",
+        "illuminate/contracts": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/support": "^11.0 || ^12.0 || ^13.0",
         "psr/http-message": "^1.0 || ^2.0"
     },
     "require-dev": {
-        "illuminate/routing": "^7.0 || ^8.0 || ^9.0 || ^10.0 || ^11.0 || ^12.0",
-        "phpunit/phpunit": "^9.5 || ^10.0 || ^11.0"
+        "illuminate/routing": "^11.0 || ^12.0 || ^13.0",
+        "phpunit/phpunit": "^10.5 || ^11.0 || ^12.0"
     },
     "autoload": {
         "psr-4": {
-            "LaraCrafts\\UrlShortener\\": "src/"
+            "Pondol\\UrlShortener\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "LaraCrafts\\UrlShortener\\Tests\\": "tests/"
+            "Pondol\\UrlShortener\\Tests\\": "tests/"
         }
     },
     "config": {
@@ -54,7 +65,7 @@
     "extra": {
         "laravel": {
             "providers": [
-                "\\LaraCrafts\\UrlShortener\\UrlShortenerServiceProvider"
+                "Pondol\\UrlShortener\\UrlShortenerServiceProvider"
             ]
         }
     }

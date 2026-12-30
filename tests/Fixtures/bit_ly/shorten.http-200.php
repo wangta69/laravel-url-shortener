@@ -1,8 +1,9 @@
 <?php
 
-use function GuzzleHttp\Psr7\parse_response;
+// tests/Fixtures/bit_ly/shorten.http-200.php
+use GuzzleHttp\Psr7\Message;
 
-return parse_response(trim('
+return Message::parseResponse(trim('
 HTTP/1.1 200 OK
 Server: nginx
 Date: Sat, 15 Jun 2019 12:04:01 GMT

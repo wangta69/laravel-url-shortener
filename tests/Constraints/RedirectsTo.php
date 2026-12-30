@@ -1,6 +1,6 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Tests\Constraints;
+namespace Pondol\UrlShortener\Tests\Constraints;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\TransferStats;
@@ -8,49 +8,60 @@ use PHPUnit\Framework\Constraint\Constraint;
 
 class RedirectsTo extends Constraint
 {
-    protected $client;
-    protected $destination;
-    protected $redirects;
+    protected Client $client;
+
+    protected string $destination;
+
+    protected int $redirects;
 
     /**
      * Create a new RedirectsTo constraint.
      *
-     * @param \Psr\Http\Message\UriInterface|string $destination
-     * @param int $redirects
-     * @return void
+     * @param  \Psr\Http\Message\UriInterface|string  $destination
      */
     public function __construct($destination, int $redirects = 1)
     {
-        parent::__construct();
-
-        $this->client = new Client();
-        $this->destination = rtrim($destination, '/');
+        $this->client = new Client;
+        $this->destination = rtrim((string) $destination, '/');
         $this->redirects = $redirects;
     }
 
     /**
      * {@inheritDoc}
      */
-    public function evaluate($other, $description = '', $returnResult = false)
+    public function evaluate(mixed $other, string $description = '', bool $returnResult = false): ?bool
     {
         $stack = [];
 
-        $this->client->get($other, [
+        $this->client->get((string) $other, [
             'allow_redirects' => [
                 'max' => max($this->redirects, 5),
             ],
             'on_stats' => function (TransferStats $stats) use (&$stack) {
-                $stack[] = (string)$stats->getEffectiveUri();
+                $stack[] = (string) $stats->getEffectiveUri();
             },
         ]);
 
         if (($actualRedirects = count($stack) - 1) < $this->redirects) {
-            $this->fail($other, "Expected $this->redirects redirects, received $actualRedirects");
+            if ($returnResult) {
+                return false;
+            }
+
+            $this->fail($other, $description ?: "Expected $this->redirects redirects, received $actualRedirects");
         }
 
-        if (!$this->matches($actual = $stack[$this->redirects])) {
-            $this->fail($actual, "Expected $this->destination, received $actual");
+        $actual = $stack[$this->redirects];
+        $success = $this->matches($actual);
+
+        if ($returnResult) {
+            return $success;
         }
+
+        if (! $success) {
+            $this->fail($actual, $description ?: "Expected $this->destination, received $actual");
+        }
+
+        return null;
     }
 
     /**
@@ -58,7 +69,7 @@ class RedirectsTo extends Constraint
      */
     public function matches($other): bool
     {
-        return rtrim($other, '/') === $this->destination;
+        return rtrim((string) $other, '/') === $this->destination;
     }
 
     /**
@@ -66,6 +77,6 @@ class RedirectsTo extends Constraint
      */
     public function toString(): string
     {
-        return 'redirects to ' . $this->exporter->export($this->destination);
+        return 'redirects to '.$this->exporter()->export($this->destination);
     }
 }

@@ -1,37 +1,29 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Tests\Integration;
+namespace Pondol\UrlShortener\Tests\Integration;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\PromiseInterface;
-use LaraCrafts\UrlShortener\Http\IsGdShortener;
-use LaraCrafts\UrlShortener\Tests\Concerns\HasUrlAssertions;
 use PHPUnit\Framework\TestCase;
+use Pondol\UrlShortener\Http\IsGdShortener;
+use Pondol\UrlShortener\Tests\Concerns\HasUrlAssertions;
 
 class IsGdShortenerTest extends TestCase
 {
     use HasUrlAssertions;
 
     /**
-     * @var \LaraCrafts\UrlShortener\Http\IsGdShortener
+     * @var \Pondol\UrlShortener\Http\IsGdShortener
      */
     protected $shortener;
 
-    /**
-     * {@inheritDoc}
-     */
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         $this->shortener = new IsGdShortener(new Client, 'https://is.gd', false);
     }
 
-    /**
-     * Test Is.gd synchronous shortening.
-     *
-     * @return void
-     */
-    public function testShorten()
+    public function test_shorten(): void
     {
         $shortUrl = $this->shortener->shorten('https://google.com');
 
@@ -39,12 +31,7 @@ class IsGdShortenerTest extends TestCase
         $this->assertRedirectsTo('https://google.com', $shortUrl, 1);
     }
 
-    /**
-     * Test Is.gd asynchronous shortening.
-     *
-     * @return void
-     */
-    public function testShortenAsync()
+    public function test_shorten_async(): void
     {
         $promise = $this->shortener->shortenAsync('https://google.com');
 

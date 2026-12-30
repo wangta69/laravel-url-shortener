@@ -1,65 +1,61 @@
 # laravel-url-shortener
+
 Powerful URL shortening tools in Laravel
 
 <p align="center">
-    <a href="https://travis-ci.org/LaraCrafts/laravel-url-shortener"><img src="https://travis-ci.org/LaraCrafts/laravel-url-shortener.svg?branch=master"></a>
-    <a href="https://packagist.org/packages/laracrafts/laravel-url-shortener"><img src="https://poser.pugx.org/laracrafts/laravel-url-shortener/downloads"></a>
-    <a href="https://packagist.org/packages/laracrafts/laravel-url-shortener"><img src="https://poser.pugx.org/laracrafts/laravel-url-shortener/version"></a>
-    <a href="https://scrutinizer-ci.com/g/LaraCrafts/laravel-url-shortener/"><img src="https://scrutinizer-ci.com/g/LaraCrafts/laravel-url-shortener/badges/coverage.png?b=master"></a>
-    <a href="https://packagist.org/packages/laracrafts/laravel-url-shortener"><img src="https://poser.pugx.org/laracrafts/laravel-url-shortener/license"></a>
+    <a href="https://packagist.org/packages/wangta69/laravel-url-shortener"><img src="https://poser.pugx.org/wangta69/laravel-url-shortener/downloads"></a>
+    <a href="https://packagist.org/packages/wangta69/laravel-url-shortener"><img src="https://poser.pugx.org/wangta69/laravel-url-shortener/version"></a>
+    <a href="https://packagist.org/packages/wangta69/laravel-url-shortener"><img src="https://poser.pugx.org/wangta69/laravel-url-shortener/license"></a>
 </p>
 
-- [Installation](#installation)
-    - [Requirements](#requirements)
-    - [Laravel 5.5+](#laravel-55)
-    - [Laravel 5.1-5.4](#laravel-51-54)
-- [Usage](#usage)
-    - [Changing the driver](#changing-the-driver)
-    - [Adding your own drivers](#adding-your-own-drivers)
-- [Available drivers](#available-drivers)
-    - [Bit.ly](#bitly)
-    - [Firebase Dynamic Links](#firebase-dynamic-links)
-    - [Is.gd](#isgd--vgd)
-    - [Ouo.io](#ouoio)
-    - [Polr](#polr)
-    - [Shorte.st](#shortest)
-    - [TinyURL](#tinyurl)
-    - [V.gd](#isgd--vgd)
-- [Changelog](#changelog)
-- [Security](#security)
-- [Contributing](#contributing)
-- [Credits](#credits)
-- [License](#license)
-    
+- [laravel-url-shortener](#laravel-url-shortener)
+    - [Installation](#installation)
+        - [Requirements](#requirements)
+        - [Configuration](#configuration)
+    - [Usage](#usage)
+        - [Changing the driver](#changing-the-driver)
+        - [Adding your own drivers](#adding-your-own-drivers)
+    - [Available drivers](#available-drivers)
+        - [Bit.ly](#bitly)
+        - [Firebase Dynamic Links](#firebase-dynamic-links)
+        - [Is.gd / V.gd](#isgd--vgd)
+        - [Ouo.io](#ouoio)
+        - [Polr](#polr)
+        - [Shorte.st](#shortest)
+        - [TinyURL](#tinyurl)
+    - [Changelog](#changelog)
+    - [Security](#security)
+    - [Contributing](#contributing)
+    - [Credits](#credits)
+    - [License](#license)
+
 ## Installation
-You can easily install this package using Composer, by running the following command:
+
+You can install this package via Composer:
 
 ```bash
-composer require laracrafts/laravel-url-shortener
+composer require wangta69/laravel-url-shortener
 ```
 
 ### Requirements
+
 This package has the following requirements:
 
-- PHP 7.1 or higher
-- Laravel 5.1 or higher
+- PHP 8.2 or higher (PHP 8.3+ for Laravel 13)
+- Laravel 11.0, 12.0, or 13.0
 
-### Laravel 5.5+
-If you use Laravel 5.5 or higher, that's it. You can now use the package, continue to the [usage](#usage) section.
+### Configuration
 
-### Laravel 5.1-5.4
-If you're using an older version of Laravel, register the package's service provider to your application. You can do
-this by adding the following line to your `config/app.php` file:
+Package discovery will automatically register `Pondol\UrlShortener\UrlShortenerServiceProvider`.
 
-```php
-'providers' => [
-   ...
-   LaraCrafts\UrlShortener\UrlShortenerServiceProvider::class,
-   ...
-],
+Optionally, publish the configuration file with:
+
+```bash
+php artisan vendor:publish --tag=url-shortener-config
 ```
 
 ## Usage
+
 The shortener can be retrieved from the container in two ways:
 
 ```php
@@ -72,19 +68,19 @@ Once you have an instance of the shortener, you can shorten your URLs:
 
 ```php
 // This will return your shortened URL as a string
-$shortener->shorten(...);
+$shortener->shorten('https://example.com');
 
 // This will return a promise which will resolve to your shortened URL
-$shortener->shortenAsync(...);
+$shortener->shortenAsync('https://example.com');
 
 // You can also call shortening from Laravel's url component directly
-url()->shorten(...);
+url()->shorten('https://example.com');
 
 // or...
-app('url')->shorten(...);
+app('url')->shorten('https://example.com');
 
 // or even...
-app('url.shortener')->shorten(...);
+app('url.shortener')->shorten('https://example.com');
 ```
 
 This package relies on Guzzle's promise library for its asynchronous shortening, read their
@@ -93,150 +89,152 @@ This package relies on Guzzle's promise library for its asynchronous shortening,
 You can also use dependency injection to inject the shortener into a method:
 
 ```php
+use Pondol\UrlShortener\Contracts\Factory as UrlShortenerFactory;
+// or use Pondol\UrlShortener\UrlShortenerManager;
+
 class MyController extends Controller
 {
-    public function myFunction(ShortenerManager $shortener)
+    public function myFunction(UrlShortenerFactory $shortener)
     {
-        $shortener->shorten(...);
+        return $shortener->shorten('https://example.com');
     }
 }
 ```
 
 The shortener exposes the following methods:
 
-Method         | Description
----------------|-------------------------------------
-`shorten`      | Shorten the given URL
-`shortenAsync` | Shorten the given URL asynchronously
-`driver`       | Retrieve a driver (e.g. `tiny_url`)
-`extend`       | Register your own driver
+| Method         | Description                          |
+| -------------- | ------------------------------------ |
+| `shorten`      | Shorten the given URL                |
+| `shortenAsync` | Shorten the given URL asynchronously |
+| `driver`       | Retrieve a driver (e.g. `tiny_url`)  |
+| `extend`       | Register your own driver             |
 
 ### Changing the driver
-You can change the default driver by setting `URL_SHORTENER_DRIVER={driver}` in your environment file or publishing the
+
+You can change the default driver by setting `URL_SHORTENER_DRIVER={driver}` in your `.env` file or publishing the
 config file and changing it directly.
 
 ### Adding your own drivers
-Much like Laravel's [core components](https://laravel.com/docs/5.0/extending#managers-and-factories), you can add your
-own drivers for this package. You can do this by adding the following code to a central place in your application
-(preferably a service provider).
+
+You can add your own drivers for this package in a service provider's `boot()` method:
 
 ```php
-public function boot(ShortenerManager $shorteners)
+use Pondol\UrlShortener\UrlShortenerManager;
+
+public function boot(UrlShortenerManager $shorteners): void
 {
     $shorteners->extend('my_driver', function ($app, $config) {
-       // Return your driver instance here
+        // Return your driver instance here
     });
 }
 ```
 
 Once you have registered your driver you can call it like any other driver.
 
-If you wrote a custom driver that others might find useful (such as a public online shortener service), please consider
-adding it to the package via a pull request.
-
 ## Available drivers
+
 Below is a list of available drivers along with their individual specs:
 
-Service                                           | Driver name | Since version | Analytics | Monetization
---------------------------------------------------|-------------|---------------|-----------|-----------------
-[Bit.ly](#bitly)                                  | `bit_ly`    | 0.1.0         | yes       | no
-[Firebase Dynamic Links](#firebase-dynamic-links) | `firebase`  | 0.2.0         | yes       | no
-[Is.gd](#isgd--vgd)                               | `is_gd`     | 0.2.0         | yes       | no
-[Ouo.io](#ouoio)                                  | `ouo_io`    | 0.2.0         | yes       | yes
-[Polr](#polr)                                     | `polr`      | 0.3.0         | yes       | no
-[Shorte.st](#shortest)                            | `shorte_st` | 0.1.0         | yes       | yes
-[TinyURL](#tinyurl)                               | `tiny_url`  | 0.1.0         | no        | no
-[V.gd](#isgd--vgd)                                | `is_gd`     | 0.2.0         | yes       | no
+| Service                                           | Driver name | Analytics | Monetization | Status                           |
+| ------------------------------------------------- | ----------- | --------- | ------------ | -------------------------------- |
+| [Bit.ly](#bitly)                                  | `bit_ly`    | yes       | no           | Active                           |
+| [Firebase Dynamic Links](#firebase-dynamic-links) | `firebase`  | yes       | no           | Deprecated (Sunsetting Jan 2027) |
+| [Is.gd](#isgd--vgd)                               | `is_gd`     | yes       | no           | Active                           |
+| [Ouo.io](#ouoio)                                  | `ouo_io`    | yes       | yes          | Active                           |
+| [Polr](#polr)                                     | `polr`      | yes       | no           | Active                           |
+| [Shorte.st](#shortest)                            | `shorte_st` | yes       | yes          | Discontinued                     |
+| [TinyURL](#tinyurl)                               | `tiny_url`  | no        | no           | Active                           |
+| [V.gd](#isgd--vgd)                                | `is_gd`     | yes       | no           | Active                           |
 
 ### Bit.ly
+
 [website](https://bit.ly)
 
-This driver runs on Bit.ly's API and currently only supports API version 4. The API requires an access token and
-currently only _generic access tokens_ are supported. You can retrieve such tokens from your Bit.ly profile. If you have
-a paid Bit.ly account you will also be able to set the domain for your shortened URLs.
+This driver runs on Bit.ly's API v4 and requires an access token. If you have a paid Bit.ly account you can also set a custom domain.
 
-Variable                  | Description
---------------------------|----------------------
-`URL_SHORTENER_API_TOKEN` | Your Bit.ly API token
-`URL_SHORTENER_PREFIX`    | Your short URL domain
+| Variable                  | Description           |
+| ------------------------- | --------------------- |
+| `URL_SHORTENER_API_TOKEN` | Your Bit.ly API token |
+| `URL_SHORTENER_PREFIX`    | Your short URL domain |
 
 ### Firebase Dynamic Links
+
 [website](https://firebase.google.com/)
 
-This driver runs on Firebase's API. The API requires an access token, a URI prefix and a suffix. You can access these
-information on you firebase console. The token accessible under the project settings as "Web API Key" and the prefixes
-can be defined and accessed under the Dynamic Links menu. 
+> **Notice:** Firebase Dynamic Links is deprecated by Google and scheduled to be completely shut down on January 11, 2027.
 
-The suffix can have the value `SHORT` or `UNGUESSABLE`.
-
-> **IMPORTANT!** Links created via the API are not visible in the Firebase console. They are only accessible via
-> the [Analytics REST API](https://firebase.google.com/docs/reference/dynamic-links/analytics).
-
-Variable                 | Description                        | Default
--------------------------|------------------------------------|---------------
-`URL_SHORTENER_API_TOKEN`| Your Firebase API token            |
-`URL_SHORTENER_PREFIX`   | Your URL prefix                    |
-`URL_SHORTENER_STRATEGY` | The path component creation method | `UNGUESSABLE`
+| Variable                  | Description                        | Default       |
+| ------------------------- | ---------------------------------- | ------------- |
+| `URL_SHORTENER_API_TOKEN` | Your Firebase API token            |
+| `URL_SHORTENER_PREFIX`    | Your URL prefix                    |
+| `URL_SHORTENER_STRATEGY`  | The path component creation method | `UNGUESSABLE` |
 
 ### Is.gd / V.gd
+
 [website](https://is.gd)
 
-This driver supports [is.gd](https://is.gd) and [v.gd](https://v.gd) trough their respective APIs. When link previews
-are enabled v.gd will be used, otherwise is.gd will be used.
+This driver supports [is.gd](https://is.gd) and [v.gd](https://v.gd) through their respective APIs.
 
-Variable                  | Description
---------------------------|----------------------------------------
-`URL_SHORTENER_ANALYTICS` | Enable or disable statistics
+| Variable                  | Description                  |
+| ------------------------- | ---------------------------- |
+| `URL_SHORTENER_ANALYTICS` | Enable or disable statistics |
 
 ### Ouo.io
+
 [website](https://ouo.io)
 
-This driver uses the Ouo.io API and requires an access token. The API allows for URL monetization via advertisements and
-provides analytics via its dashboard.
+This driver uses the Ouo.io API and requires an access token.
 
-Variable                  | Description 
---------------------------|----------------------
-`URL_SHORTENER_API_TOKEN` | Your Ouo.io API token
+| Variable                  | Description           |
+| ------------------------- | --------------------- |
+| `URL_SHORTENER_API_TOKEN` | Your Ouo.io API token |
 
 ### Polr
+
 [website](https://github.com/cydrobolt/polr/)
 
 This driver uses the Polr API. The API requires an access token and a URI prefix.
 
-Variable                  | Description
---------------------------|-------------------------
-`URL_SHORTENER_API_TOKEN` | Your Polr API token
-`URL_SHORTENER_PREFIX`    | Your URL prefix
+| Variable                  | Description         |
+| ------------------------- | ------------------- |
+| `URL_SHORTENER_API_TOKEN` | Your Polr API token |
+| `URL_SHORTENER_PREFIX`    | Your URL prefix     |
 
 ### Shorte.st
-[website](https://shorte.st)
 
-This driver uses the Shorte.st API, which requires an access token. This API supports monetization of your URLs and can
-give you insight into your traffic via its dashboard.
+> **Notice:** The Shorte.st service has been discontinued. This driver is kept only for backward compatibility.
 
-Variable                  | Description
---------------------------|-------------------------
-`URL_SHORTENER_API_TOKEN` | Your Shorte.st API token
+| Variable                  | Description              |
+| ------------------------- | ------------------------ |
+| `URL_SHORTENER_API_TOKEN` | Your Shorte.st API token |
 
 ### TinyURL
-[website](http://tinyurl.com)
 
-This driver runs on the TinyURL API, which requires no additional setup. This driver is the package default.
+[website](https://tinyurl.com)
+
+This driver runs on the TinyURL legacy endpoint (`/api-create.php`), which requires no setup. This driver is the package default.
 
 ## Changelog
-Please see [CHANGELOG](CHANGELOG.md) for more information what has been changed in recent versions.
+
+Please see [CHANGELOG](CHANGELOG.md) for more information on what has been changed in recent versions.
 
 ## Security
-If you discover any security related issues, please email one of the authors instead of using the issue tracker. You can
-find the author emails in the [composer.json](composer.json).
+
+If you discover any security related issues, please email the maintainer instead of using the issue tracker. You can
+find the author emails in [composer.json](composer.json).
 
 ## Contributing
+
 Please see [CONTRIBUTING](CONTRIBUTING.md) for details.
 
 ## Credits
-- [Choraimy Kroonstuiver](https://github.com/axlon)
-- [László Görög](https://github.com/nerg4l)
+
+- [Pondol](https://www.onstory.fun) (Maintainer)
+- [Choraimy Kroonstuiver](https://github.com/axlon) (Original Author)
+- [László Görög](https://github.com/nerg4l) (Original Author)
 - [All Contributors](../../contributors)
 
 ## License
-The MIT License (MIT). Please see [License File](LICENSE.md) for more information.
+
+The MIT License (MIT). Please see [License File](LICENSE) for more information.

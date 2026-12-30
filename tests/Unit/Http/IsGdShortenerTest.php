@@ -1,20 +1,18 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Tests\Unit\Http;
+namespace Pondol\UrlShortener\Tests\Unit\Http;
 
 use GuzzleHttp\Exception\ClientException;
-use LaraCrafts\UrlShortener\Http\IsGdShortener;
+use PHPUnit\Framework\Attributes\Depends;
+use Pondol\UrlShortener\Http\IsGdShortener;
 
 class IsGdShortenerTest extends HttpTestCase
 {
     /**
-     * @var \LaraCrafts\UrlShortener\Http\IsGdShortener
+     * @var \Pondol\UrlShortener\Http\IsGdShortener
      */
     protected $shortener;
 
-    /**
-     * {@inheritDoc}
-     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -22,14 +20,9 @@ class IsGdShortenerTest extends HttpTestCase
         $this->shortener = new IsGdShortener($this->client, 'https://is.gd', false);
     }
 
-    /**
-     * Test the shortening of URLs through is.gd
-     *
-     * @return void
-     */
-    public function testShortening()
+    public function test_shortening(): void
     {
-        $this->client->queue(require __DIR__ . '/../../Fixtures/is_gd/shorten.http-200.php');
+        $this->client->queue(require __DIR__.'/../../Fixtures/is_gd/shorten.http-200.php');
 
         $shortenedUrl = $this->shortener->shorten('https://google.com');
         $request = $this->client->getRequest(0);
@@ -46,15 +39,10 @@ class IsGdShortenerTest extends HttpTestCase
         $this->assertEquals('https://is.gd/jAxBiv', $shortenedUrl);
     }
 
-    /**
-     * Test failure of shortening through is.gd.
-     *
-     * @return void
-     * @depends testShortening
-     */
-    public function testFailure()
+    #[Depends('testShortening')]
+    public function test_failure(): void
     {
-        $this->client->queue(require __DIR__ . '/../../Fixtures/is_gd/shorten.http-400.php');
+        $this->client->queue(require __DIR__.'/../../Fixtures/is_gd/shorten.http-400.php');
 
         $this->expectException(ClientException::class);
         $this->shortener->shorten('https://google.com');

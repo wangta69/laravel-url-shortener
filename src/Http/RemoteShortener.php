@@ -1,8 +1,8 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Http;
+namespace Pondol\UrlShortener\Http;
 
-use LaraCrafts\UrlShortener\Contracts\AsyncShortener;
+use Pondol\UrlShortener\Contracts\AsyncShortener;
 
 abstract class RemoteShortener implements AsyncShortener
 {

@@ -1,16 +1,16 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Tests\Unit\Http;
+namespace Pondol\UrlShortener\Tests\Unit\Http;
 
-use LaraCrafts\UrlShortener\Tests\Concerns\HasUrlAssertions;
 use PHPUnit\Framework\TestCase;
+use Pondol\UrlShortener\Tests\Concerns\HasUrlAssertions;
 
 abstract class HttpTestCase extends TestCase
 {
     use HasUrlAssertions;
 
     /**
-     * @var \LaraCrafts\UrlShortener\Tests\Unit\Http\MockClient
+     * @var \Pondol\UrlShortener\Tests\Unit\Http\MockClient
      */
     protected $client;
 
@@ -19,7 +19,7 @@ abstract class HttpTestCase extends TestCase
      */
     protected function setUp(): void
     {
-        $this->client = new MockClient();
+        $this->client = new MockClient;
     }
 
     /**

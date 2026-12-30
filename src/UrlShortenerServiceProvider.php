@@ -1,66 +1,60 @@
 <?php
 
-namespace LaraCrafts\UrlShortener;
+namespace Pondol\UrlShortener;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\ClientInterface;
 use Illuminate\Routing\UrlGenerator;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Str;
+use Pondol\UrlShortener\Contracts\Factory as FactoryContract;
 
 class UrlShortenerServiceProvider extends ServiceProvider
 {
     /**
-     * Boot package services.
-     *
-     * @return void
+     * Register package services.
      */
-    public function boot()
+    public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__ . '/../config/url-shortener.php', 'url-shortener');
+        $this->mergeConfigFrom(__DIR__.'/../config/url-shortener.php', 'url-shortener');
+
+        $this->app->singleton('url.shortener', function ($app) {
+            return new UrlShortenerManager($app);
+        });
+
+        $this->app->alias('url.shortener', UrlShortenerManager::class);
+        $this->app->alias('url.shortener', FactoryContract::class);
+        $this->app->bindIf(ClientInterface::class, Client::class);
+    }
+
+    /**
+     * Boot package services.
+     */
+    public function boot(): void
+    {
         $this->publishAssets();
         $this->registerMacros();
     }
 
     /**
      * Publish package assets.
-     *
-     * @return void
      */
-    protected function publishAssets()
+    protected function publishAssets(): void
     {
-        if (!$this->app->runningInConsole() || Str::contains($this->app->version(), 'Lumen')) {
+        if (! $this->app->runningInConsole()) {
             return;
         }
 
         $this->publishes([
-            __DIR__ . '/../config/url-shortener.php' => config_path('url-shortener.php'),
-        ]);
+            __DIR__.'/../config/url-shortener.php' => config_path('url-shortener.php'),
+        ], 'url-shortener-config');
     }
 
     /**
-     * Register package services.
-     *
-     * @return void
+     * Register UrlGenerator macros.
      */
-    public function register()
+    protected function registerMacros(): void
     {
-        $this->app->alias('url.shortener', UrlShortenerManager::class);
-        $this->app->bindIf(ClientInterface::class, Client::class);
-
-        $this->app->singleton('url.shortener', function ($app) {
-            return new UrlShortenerManager($app);
-        });
-    }
-
-    /**
-     * Register UrlGenerator macro's.
-     *
-     * @return void
-     */
-    protected function registerMacros()
-    {
-        if (!class_exists(UrlGenerator::class) || !method_exists(UrlGenerator::class, 'macro')) {
+        if (! class_exists(UrlGenerator::class) || ! method_exists(UrlGenerator::class, 'macro')) {
             return;
         }
 

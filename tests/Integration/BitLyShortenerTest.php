@@ -1,42 +1,34 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Tests\Integration;
+namespace Pondol\UrlShortener\Tests\Integration;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\PromiseInterface;
-use LaraCrafts\UrlShortener\Http\BitLyShortener;
-use LaraCrafts\UrlShortener\Tests\Concerns\HasUrlAssertions;
 use PHPUnit\Framework\TestCase;
+use Pondol\UrlShortener\Http\BitLyShortener;
+use Pondol\UrlShortener\Tests\Concerns\HasUrlAssertions;
 
 class BitLyShortenerTest extends TestCase
 {
     use HasUrlAssertions;
 
     /**
-     * @var \LaraCrafts\UrlShortener\Http\BitLyShortener
+     * @var \Pondol\UrlShortener\Http\BitLyShortener
      */
     protected $shortener;
 
-    /**
-     * {@inheritDoc}
-     */
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
 
-        if (!$token = getenv('BIT_LY_API_TOKEN')) {
+        if (! $token = getenv('BIT_LY_API_TOKEN')) {
             $this->markTestSkipped('No Bit.ly API token set');
         }
 
         $this->shortener = new BitLyShortener(new Client, $token, 'bit.ly');
     }
 
-    /**
-     * Test Bit.ly synchronous shortening.
-     *
-     * @return void
-     */
-    public function testShorten()
+    public function test_shorten(): void
     {
         $shortUrl = $this->shortener->shorten('https://google.com');
 
@@ -44,12 +36,7 @@ class BitLyShortenerTest extends TestCase
         $this->assertRedirectsTo('https://google.com', $shortUrl, 1);
     }
 
-    /**
-     * Test Bit.ly asynchronous shortening.
-     *
-     * @return void
-     */
-    public function testShortenAsync()
+    public function test_shorten_async(): void
     {
         $promise = $this->shortener->shortenAsync('https://google.com');
 

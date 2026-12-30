@@ -1,14 +1,13 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Contracts;
+namespace Pondol\UrlShortener\Contracts;
 
 interface Shortener
 {
     /**
      * Shorten the given URL.
      *
-     * @param \Psr\Http\Message\UriInterface|string $url
-     * @param array $options
+     * @param  \Psr\Http\Message\UriInterface|string  $url
      * @return string
      */
     public function shorten($url, array $options = []);

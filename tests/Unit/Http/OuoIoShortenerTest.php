@@ -1,34 +1,26 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Tests\Unit\Http;
+namespace Pondol\UrlShortener\Tests\Unit\Http;
 
-use LaraCrafts\UrlShortener\Http\OuoIoShortener;
+use Pondol\UrlShortener\Http\OuoIoShortener;
 
 class OuoIoShortenerTest extends HttpTestCase
 {
     /**
-     * @var \LaraCrafts\UrlShortener\Http\OuoIoShortener
+     * @var \Pondol\UrlShortener\Http\OuoIoShortener
      */
     protected $shortener;
 
-    /**
-     * {@inheritDoc}
-     */
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
 
         $this->shortener = new OuoIoShortener($this->client, 'API_KEY');
     }
 
-    /**
-     * Test shortening of URLs through Ouo.io.
-     *
-     * @return void
-     */
-    public function testShorten()
+    public function test_shorten(): void
     {
-        $this->client->queue(require __DIR__ . '/../../Fixtures/ouo_io/shorten.http-200.php');
+        $this->client->queue(require __DIR__.'/../../Fixtures/ouo_io/shorten.http-200.php');
 
         $shortenedUrl = $this->shortener->shorten('https://google.com');
         $request = $this->client->getRequest(0);

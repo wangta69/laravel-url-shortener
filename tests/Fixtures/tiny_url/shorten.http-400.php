@@ -1,8 +1,9 @@
 <?php
 
-use function GuzzleHttp\Psr7\parse_response;
+// tests/Fixtures/tiny_url/shorten.http-400.php
+use GuzzleHttp\Psr7\Message;
 
-return parse_response(trim('
+return Message::parseResponse(trim('
 HTTP/2 400 
 date: Sun, 09 Jun 2019 21:19:17 GMT
 content-type: text/plain;charset=UTF-8

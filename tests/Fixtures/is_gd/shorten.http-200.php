@@ -1,7 +1,5 @@
 <?php
 
-use function GuzzleHttp\Psr7\parse_response;
-
 return parse_response(trim('
 HTTP/2 200 
 date: Sat, 01 Jun 2019 06:40:07 GMT

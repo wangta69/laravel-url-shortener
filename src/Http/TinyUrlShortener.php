@@ -1,6 +1,6 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Http;
+namespace Pondol\UrlShortener\Http;
 
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Psr7\Request;
@@ -9,7 +9,8 @@ use Psr\Http\Message\ResponseInterface;
 
 class TinyUrlShortener extends RemoteShortener
 {
-    protected $client;
+    protected ClientInterface $client;
+
     protected const defaults = [
         'allow_redirects' => false,
         'base_uri' => 'https://tinyurl.com',
@@ -17,9 +18,6 @@ class TinyUrlShortener extends RemoteShortener
 
     /**
      * Create a new TinyURL shortener.
-     *
-     * @param \GuzzleHttp\ClientInterface $client
-     * @return void
      */
     public function __construct(ClientInterface $client)
     {
@@ -31,7 +29,7 @@ class TinyUrlShortener extends RemoteShortener
      */
     public function shortenAsync($url, array $options = [])
     {
-        $options = array_merge(Arr::add(static::defaults, 'query.url', $url), $options);
+        $options = array_merge(Arr::add(static::defaults, 'query.url', (string) $url), $options);
         $request = new Request('GET', '/api-create.php');
 
         return $this->client->sendAsync($request, $options)->then(function (ResponseInterface $response) {

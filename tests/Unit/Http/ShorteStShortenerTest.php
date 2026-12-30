@@ -1,35 +1,28 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Tests\Unit\Http;
+namespace Pondol\UrlShortener\Tests\Unit\Http;
 
 use GuzzleHttp\Exception\ClientException;
-use LaraCrafts\UrlShortener\Http\ShorteStShortener;
+use PHPUnit\Framework\Attributes\Depends;
+use Pondol\UrlShortener\Http\ShorteStShortener;
 
 class ShorteStShortenerTest extends HttpTestCase
 {
     /**
-     * @var \LaraCrafts\UrlShortener\Http\ShorteStShortener
+     * @var \Pondol\UrlShortener\Http\ShorteStShortener
      */
     protected $shortener;
 
-    /**
-     * {@inheritDoc}
-     */
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
 
         $this->shortener = new ShorteStShortener($this->client, 'API_TOKEN');
     }
 
-    /**
-     * Test shortening of URLs through Shorte.st.
-     *
-     * @return void
-     */
-    public function testShorten()
+    public function test_shorten(): void
     {
-        $this->client->queue(require __DIR__ . '/../../Fixtures/shorte_st/shorten.http-200.php');
+        $this->client->queue(require __DIR__.'/../../Fixtures/shorte_st/shorten.http-200.php');
 
         $this->shortener->shorten('https://google.com');
         $request = $this->client->getRequest(0);
@@ -42,15 +35,10 @@ class ShorteStShortenerTest extends HttpTestCase
         $this->assertEquals('urlToShorten=https%3A%2F%2Fgoogle.com', $request->getBody()->getContents());
     }
 
-    /**
-     * Test failure of shortening through Shorte.st.
-     *
-     * @return void
-     * @depends testShorten
-     */
-    public function testFailure()
+    #[Depends('testShorten')]
+    public function test_failure(): void
     {
-        $this->client->queue(require __DIR__ . '/../../Fixtures/shorte_st/shorten.http-400.php');
+        $this->client->queue(require __DIR__.'/../../Fixtures/shorte_st/shorten.http-400.php');
 
         $this->expectException(ClientException::class);
         $this->shortener->shorten('https://google.com');

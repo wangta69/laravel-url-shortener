@@ -1,54 +1,41 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Tests\Integration;
+namespace Pondol\UrlShortener\Tests\Integration;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\PromiseInterface;
-use LaraCrafts\UrlShortener\Http\ShorteStShortener;
-use LaraCrafts\UrlShortener\Tests\Concerns\HasUrlAssertions;
 use PHPUnit\Framework\TestCase;
+use Pondol\UrlShortener\Http\ShorteStShortener;
+use Pondol\UrlShortener\Tests\Concerns\HasUrlAssertions;
 
 class ShorteStShortenerTest extends TestCase
 {
     use HasUrlAssertions;
 
     /**
-     * @var \LaraCrafts\UrlShortener\Http\ShorteStShortener
+     * @var \Pondol\UrlShortener\Http\ShorteStShortener
      */
     protected $shortener;
 
-    /**
-     * {@inheritDoc}
-     */
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
 
-        if (!$token = getenv('SHORTE_ST_API_TOKEN')) {
+        if (! $token = getenv('SHORTE_ST_API_TOKEN')) {
             $this->markTestSkipped('No Shorte.st API token set');
         }
 
         $this->shortener = new ShorteStShortener(new Client, $token);
     }
 
-    /**
-     * Test Shorte.st synchronous shortening.
-     *
-     * @return void
-     */
-    public function testShorten()
+    public function test_shorten(): void
     {
         $shortUrl = $this->shortener->shorten('https://google.com');
 
         $this->assertValidUrl($shortUrl);
     }
 
-    /**
-     * Test Shorte.st asynchronous shortening.
-     *
-     * @return void
-     */
-    public function testShortenAsync()
+    public function test_shorten_async(): void
     {
         $promise = $this->shortener->shortenAsync('https://google.com');
 

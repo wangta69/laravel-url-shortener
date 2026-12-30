@@ -1,20 +1,18 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Tests\Unit\Http;
+namespace Pondol\UrlShortener\Tests\Unit\Http;
 
 use GuzzleHttp\Exception\ClientException;
-use LaraCrafts\UrlShortener\Http\FirebaseShortener;
+use PHPUnit\Framework\Attributes\Depends;
+use Pondol\UrlShortener\Http\FirebaseShortener;
 
 class FirebaseShortenerTest extends HttpTestCase
 {
     /**
-     * @var \LaraCrafts\UrlShortener\Http\FirebaseShortener
+     * @var \Pondol\UrlShortener\Http\FirebaseShortener
      */
     protected $shortener;
 
-    /**
-     * {@inheritDoc}
-     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -22,14 +20,9 @@ class FirebaseShortenerTest extends HttpTestCase
         $this->shortener = new FirebaseShortener($this->client, 'API_TOKEN', 'URI_PREFIX', 'SHORT');
     }
 
-    /**
-     * Test the shortening of URLs through Firebase.
-     *
-     * @return void
-     */
-    public function testShortening()
+    public function test_shortening(): void
     {
-        $this->client->queue(require __DIR__ . '/../../Fixtures/firebase/shorten.http-200.php');
+        $this->client->queue(require __DIR__.'/../../Fixtures/firebase/shorten.http-200.php');
 
         $shortenedUrl = $this->shortener->shorten('https://google.com');
         $request = $this->client->getRequest(0);
@@ -47,15 +40,10 @@ class FirebaseShortenerTest extends HttpTestCase
         $this->assertEquals('https://laracrafts.page.link/NLtk', $shortenedUrl);
     }
 
-    /**
-     * Test failure to authenticate with Firebase.
-     *
-     * @return void
-     * @depends testShortening
-     */
-    public function testUnauthorized()
+    #[Depends('testShortening')]
+    public function test_unauthorized(): void
     {
-        $this->client->queue(require __DIR__ . '/../../Fixtures/firebase/shorten.http-400.php');
+        $this->client->queue(require __DIR__.'/../../Fixtures/firebase/shorten.http-400.php');
 
         $this->expectException(ClientException::class);
         $this->shortener->shorten('https://google.com');

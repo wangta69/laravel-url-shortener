@@ -1,43 +1,35 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Tests\Integration;
+namespace Pondol\UrlShortener\Tests\Integration;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Support\Str;
-use LaraCrafts\UrlShortener\Http\OuoIoShortener;
-use LaraCrafts\UrlShortener\Tests\Concerns\HasUrlAssertions;
 use PHPUnit\Framework\TestCase;
+use Pondol\UrlShortener\Http\OuoIoShortener;
+use Pondol\UrlShortener\Tests\Concerns\HasUrlAssertions;
 
 class OuoIoShortenerTest extends TestCase
 {
     use HasUrlAssertions;
 
     /**
-     * @var \LaraCrafts\UrlShortener\Http\OuoIoShortener
+     * @var \Pondol\UrlShortener\Http\OuoIoShortener
      */
     protected $shortener;
 
-    /**
-     * {@inheritDoc}
-     */
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
 
-        if (!$token = getenv('OUO_IO_API_TOKEN')) {
+        if (! $token = getenv('OUO_IO_API_TOKEN')) {
             $this->markTestSkipped('No Ouo.io API token set');
         }
 
         $this->shortener = new OuoIoShortener(new Client, $token);
     }
 
-    /**
-     * Test Ouo.io synchronous shortening.
-     *
-     * @return void
-     */
-    public function testShorten()
+    public function test_shorten(): void
     {
         $shortUrl = $this->shortener->shorten('https://google.com');
 
@@ -45,12 +37,7 @@ class OuoIoShortenerTest extends TestCase
         $this->assertTrue(Str::startsWith($shortUrl, 'https://ouo.io/'));
     }
 
-    /**
-     * Test Ouo.io asynchronous shortening.
-     *
-     * @return void
-     */
-    public function testShortenAsync()
+    public function test_shorten_async(): void
     {
         $promise = $this->shortener->shortenAsync('https://google.com');
 

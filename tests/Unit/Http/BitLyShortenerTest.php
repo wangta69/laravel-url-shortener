@@ -1,35 +1,28 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Tests\Unit\Http;
+namespace Pondol\UrlShortener\Tests\Unit\Http;
 
 use GuzzleHttp\Exception\ClientException;
-use LaraCrafts\UrlShortener\Http\BitLyShortener;
+use PHPUnit\Framework\Attributes\Depends;
+use Pondol\UrlShortener\Http\BitLyShortener;
 
 class BitLyShortenerTest extends HttpTestCase
 {
     /**
-     * @var \LaraCrafts\UrlShortener\Http\BitLyShortener
+     * @var \Pondol\UrlShortener\Http\BitLyShortener
      */
     protected $shortener;
 
-    /**
-     * {@inheritDoc}
-     */
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->shortener = new BitLyShortener($this->client, 'API_TOKEN', false);
+        $this->shortener = new BitLyShortener($this->client, 'API_TOKEN', 'bit.ly');
     }
 
-    /**
-     * Test the shortening of URLs through Bit.ly.
-     *
-     * @return void
-     */
-    public function testShortening()
+    public function test_shortening(): void
     {
-        $this->client->queue(require __DIR__ . '/../../Fixtures/bit_ly/shorten.http-200.php');
+        $this->client->queue(require __DIR__.'/../../Fixtures/bit_ly/shorten.http-200.php');
 
         $shortenedUrl = $this->shortener->shorten('https://google.com');
         $request = $this->client->getRequest(0);
@@ -44,15 +37,10 @@ class BitLyShortenerTest extends HttpTestCase
         $this->assertEquals('https://bit.ly/2WujBe0', $shortenedUrl);
     }
 
-    /**
-     * Test failure to authenticate with Bit.ly.
-     *
-     * @return void
-     * @depends testShortening
-     */
-    public function testUnauthorized()
+    #[Depends('testShortening')]
+    public function test_unauthorized(): void
     {
-        $this->client->queue(require __DIR__ . '/../../Fixtures/bit_ly/shorten.http-403.php');
+        $this->client->queue(require __DIR__.'/../../Fixtures/bit_ly/shorten.http-403.php');
 
         $this->expectException(ClientException::class);
         $this->shortener->shorten('https://google.com');

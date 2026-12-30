@@ -1,35 +1,28 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Tests\Unit\Http;
+namespace Pondol\UrlShortener\Tests\Unit\Http;
 
 use GuzzleHttp\Exception\ClientException;
-use LaraCrafts\UrlShortener\Http\PolrShortener;
+use PHPUnit\Framework\Attributes\Depends;
+use Pondol\UrlShortener\Http\PolrShortener;
 
 class PolrShortenerTest extends HttpTestCase
 {
     /**
-     * @var \LaraCrafts\UrlShortener\Http\PolrShortener
+     * @var \Pondol\UrlShortener\Http\PolrShortener
      */
     protected $shortener;
 
-    /**
-     * {@inheritDoc}
-     */
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
 
         $this->shortener = new PolrShortener($this->client, 'API_KEY', 'http://example.com');
     }
 
-    /**
-     * Test shortening of URLs through Polr.
-     *
-     * @return void
-     */
-    public function testShorten()
+    public function test_shorten(): void
     {
-        $this->client->queue(require __DIR__ . '/../../Fixtures/polr/shorten.http-200.php');
+        $this->client->queue(require __DIR__.'/../../Fixtures/polr/shorten.http-200.php');
 
         $shortenedUrl = $this->shortener->shorten('https://google.com');
         $request = $this->client->getRequest(0);
@@ -46,15 +39,10 @@ class PolrShortenerTest extends HttpTestCase
         $this->assertEquals('http://demo.polr.me/0', $shortenedUrl);
     }
 
-    /**
-     * Test failure of shortening through Polr.
-     *
-     * @return void
-     * @depends testShorten
-     */
-    public function testFailure()
+    #[Depends('testShorten')]
+    public function test_failure(): void
     {
-        $this->client->queue(require __DIR__ . '/../../Fixtures/polr/shorten.http-400.php');
+        $this->client->queue(require __DIR__.'/../../Fixtures/polr/shorten.http-400.php');
 
         $this->expectException(ClientException::class);
         $this->shortener->shorten('https://google.com');

@@ -1,6 +1,6 @@
 <?php
 
-use function GuzzleHttp\Psr7\parse_response;
+use GuzzleHttp\Psr7\Message;
 
 return parse_response(trim('
 HTTP/1.1 400 Bad Request

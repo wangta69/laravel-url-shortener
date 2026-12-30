@@ -1,29 +1,26 @@
 <?php
 
-namespace LaraCrafts\UrlShortener\Tests\Unit\Http;
+namespace Pondol\UrlShortener\Tests\Unit\Http;
 
-use function GuzzleHttp\choose_handler;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
+use GuzzleHttp\Utils;
 use Psr\Http\Message\ResponseInterface;
 
 class MockClient extends Client
 {
-    protected $handler;
-    protected $history;
+    protected MockHandler $handler;
+
+    protected array $history = [];
 
     /**
      * Create a new test client.
-     *
-     * @param array $config
-     * @return void
      */
     public function __construct(array $config = [])
     {
-        $this->handler = new MockHandler();
-        $this->history = [];
+        $this->handler = new MockHandler;
 
         parent::__construct($config + ['handler' => $this->newHandlerStack($this->handler)]);
     }
@@ -31,10 +28,9 @@ class MockClient extends Client
     /**
      * Get the client history.
      *
-     * @param int|null $at
      * @return mixed
      */
-    public function getHistory(int $at = null)
+    public function getHistory(?int $at = null)
     {
         if (is_null($at)) {
             return $this->history;
@@ -45,44 +41,34 @@ class MockClient extends Client
 
     /**
      * Get a previously made request.
-     *
-     * @param int $at
-     * @return \Psr\Http\Message\RequestInterface|null
      */
-    public function getRequest(int $at)
+    public function getRequest(int $at): ?\Psr\Http\Message\RequestInterface
     {
         return $this->getHistory($at)['request'] ?? null;
     }
 
     /**
      * Get the amount of messages waiting in the queue.
-     *
-     * @return int
      */
-    public function getQueueSize()
+    public function getQueueSize(): int
     {
         return $this->handler->count();
     }
 
     /**
      * Determine if there are queued messages.
-     *
-     * @return bool
      */
-    public function hasQueuedMessages()
+    public function hasQueuedMessages(): bool
     {
         return $this->getQueueSize() > 0;
     }
 
     /**
      * Get a fresh handler stack.
-     *
-     * @param callable|null $handler
-     * @return \GuzzleHttp\HandlerStack
      */
-    protected function newHandlerStack($handler = null)
+    protected function newHandlerStack(?callable $handler = null): HandlerStack
     {
-        $stack = new HandlerStack($handler ?: choose_handler());
+        $stack = new HandlerStack($handler ?: Utils::chooseHandler());
         $stack->push(Middleware::history($this->history));
         $stack->push(Middleware::httpErrors());
 
@@ -92,10 +78,9 @@ class MockClient extends Client
     /**
      * Queue the given response.
      *
-     * @param \Psr\Http\Message\ResponseInterface ...$responses
      * @return $this
      */
-    public function queue(ResponseInterface ...$responses)
+    public function queue(ResponseInterface ...$responses): static
     {
         $this->handler->append(...$responses);
 
