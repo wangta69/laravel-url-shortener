@@ -2,7 +2,7 @@
 
 use GuzzleHttp\Psr7\Message;
 
-return parse_response(trim('
+return Message::parseResponse(trim('
 HTTP/1.1 200 OK
 Date: Fri, 07 Jun 2019 20:19:33 GMT
 Content-Type: application/json

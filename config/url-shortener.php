@@ -1,6 +1,6 @@
 <?php
 
-// config/
+// config/url-shortener.php
 return [
 
     'default' => env('URL_SHORTENER_DRIVER', 'tiny_url'),

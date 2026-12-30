@@ -2,7 +2,7 @@
 
 use GuzzleHttp\Psr7\Message;
 
-return parse_response(trim('
+return Message::parseResponse(trim('
 HTTP/1.1 400 Bad Request
 Date: Fri, 07 Jun 2019 20:09:35 GMT
 Content-Type: text/plain;charset=UTF-8

@@ -2,7 +2,7 @@
 
 use GuzzleHttp\Psr7\Message;
 
-return parse_response(trim('
+return Message::parseResponse(trim('
 HTTP/2 400
 date: Sat, 01 Jun 2019 07:06:24 GMT
 content-type: text/html; charset=UTF-8

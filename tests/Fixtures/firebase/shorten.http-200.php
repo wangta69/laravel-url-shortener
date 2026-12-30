@@ -1,8 +1,8 @@
 <?php
 
-use function GuzzleHttp\Psr7\parse_response;
+use GuzzleHttp\Psr7\Message;
 
-return parse_response(trim('
+return Message::parseResponse(trim('
 HTTP/1.1 200 OK
 Content-Type: application/json; charset=UTF-8
 Vary: X-Origin

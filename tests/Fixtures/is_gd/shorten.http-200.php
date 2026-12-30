@@ -1,6 +1,8 @@
 <?php
 
-return parse_response(trim('
+use GuzzleHttp\Psr7\Message;
+
+return Message::parseResponse(trim('
 HTTP/2 200 
 date: Sat, 01 Jun 2019 06:40:07 GMT
 content-type: text/html; charset=UTF-8
